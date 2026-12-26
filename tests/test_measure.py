@@ -94,9 +94,7 @@ def test_measure_detects_a_false_alarm(tmp_path: Path) -> None:
         json.dumps({"labels": [{"technique": "T", "rule": "ADH999", "account": "", "source_ip": "", "note": "x"}]}),
         encoding="utf-8",
     )
-    data = measure.measure(
-        tmp_path / "none.json" if False else _datasets(tmp_path), tmp_path / "datasets", tmp_path / "lab-runs", None
-    )
+    data = measure.measure(_datasets(tmp_path), tmp_path / "datasets", tmp_path / "lab-runs", None)
     assert data["lab"]["detected"] == 0 and data["lab"]["false_alarms"] >= 1 and "trap" not in data
 
 
