@@ -128,9 +128,9 @@ pip install -e ".[dev]"
 ruff check . && ruff format --check . && mypy && pytest --cov
 ```
 
-CI runs the same on Python 3.11–3.14, on Linux, Windows and macOS; **provisions a Samba domain controller, attacks
-it and checks the detections fire**; runs the rules against the pinned public dataset; and runs the Docker image
-end to end. See [CONTRIBUTING.md](CONTRIBUTING.md) to add a rule.
+CI runs the same on Python 3.11–3.14, on Linux and Windows; **builds the lab container, provisions a Samba domain
+controller, attacks it and checks the detections fire**; runs the rules against the pinned public dataset; and runs
+the Docker image end to end. See [CONTRIBUTING.md](CONTRIBUTING.md) to add a rule.
 
 ## License
 

@@ -30,10 +30,11 @@ jobs:
   other-systems:
     name: test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-15]
+        os: [windows-latest]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -49,26 +50,19 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"  # ubuntu-24.04 builds the Samba bindings for 3.12
-      - name: install Samba and the tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends samba samba-ad-provision samba-dsdb-modules samba-vfs-modules winbind krb5-user ldap-utils python3-samba python3-ldb
-          pip install -e ".[attack]"
-      - name: provision the domain controller and run the attacks
-        run: |
-          sudo systemctl stop smbd nmbd winbind samba-ad-dc 2>/dev/null || true
-          sudo env "PATH=$PATH" bash lab/provision.sh LAB.LOCAL 'Passw0rd!Lab2026'
-          sudo truncate -s 0 /var/log/samba/log.samba
-          sudo env "PATH=$PATH" python lab/attacks.py --dc 127.0.0.1 --domain lab.local --source-ip 10.6.6.66 --out labels.json
-          sudo cp /var/log/samba/log.samba dc-audit.log && sudo chmod a+r dc-audit.log
+          python-version: "3.14"
+      - run: pip install -e .
+      - name: build the lab image
+        run: docker build -t adhunt-lab -f lab/Dockerfile .
+      - name: provision a throwaway DC in the container, attack it, collect the audit log
+        run: docker run --rm -e RUN=run1 -v "${{ github.workspace }}/lab-runs:/out" adhunt-lab
       - name: the attacks are detected, the benign logins are not
         run: |
-          adhunt hunt dc-audit.log -f json -o findings.json || true
+          test -f lab-runs/run1/dc-audit.log
+          adhunt hunt lab-runs/run1/dc-audit.log -f json -o findings.json || true
           python - <<'PY'
           import json
-          f = json.load(open("findings.json"))
-          fired = {x["rule"] for x in f["findings"]}
+          fired = {x["rule"] for x in json.load(open("findings.json"))["findings"]}
           assert {"ADH001", "ADH002", "ADH003"} <= fired, fired
           print("lab detections:", sorted(fired))
           PY

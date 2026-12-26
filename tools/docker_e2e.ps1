@@ -29,3 +29,4 @@ Tool @(0) @("hunt", "/bench/trap/windows/adh020-neg-dc.json") | Out-Null
 Tool @(0) @("hunt", "/bench/trap", "--fail-on", "none") | Out-Null
 Tool @(2) @("hunt", "/bench/missing") | Out-Null
 Write-Host "docker e2e ok"
+exit 0  # the last native docker call above returns 2 by design (bad-path test); make success explicit

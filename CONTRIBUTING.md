@@ -19,9 +19,9 @@ mypy
 pytest --cov
 ```
 
-All four must pass; CI runs the same on Python 3.11 to 3.14, on Linux, Windows and macOS, provisions a Samba domain
-controller and checks the detections fire, runs the rules against the pinned datasets, and runs the Docker image end
-to end.
+All four must pass; CI runs the same on Python 3.11 to 3.14, on Linux and Windows, builds the lab container and
+provisions a Samba domain controller in it to check the detections fire, runs the rules against the pinned dataset,
+and runs the Docker image end to end.
 
 ## A new rule
 
