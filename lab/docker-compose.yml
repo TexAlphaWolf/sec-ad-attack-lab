@@ -1,0 +1,14 @@
+# Run one lab cycle and write it to ./lab-runs, which `adhunt measure` then reads:
+#   docker compose -f lab/docker-compose.yml run --rm lab
+# The container provisions a throwaway Samba AD domain, attacks it, and leaves the domain controller's audit log
+# and the attack labels in ./lab-runs/run1. It needs no network of its own (everything happens inside it).
+services:
+  lab:
+    build:
+      context: ..
+      dockerfile: lab/Dockerfile
+    environment:
+      RUN: run1
+      REALM: LAB.LOCAL
+    volumes:
+      - ../lab-runs:/out

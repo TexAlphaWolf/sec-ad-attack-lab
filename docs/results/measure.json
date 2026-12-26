@@ -1,0 +1,96 @@
+{
+  "adhunt": "1.0.0",
+  "rules": {
+    "total": 9,
+    "by_source": {
+      "samba": 4,
+      "windows-evtx": 9,
+      "windows-json": 9
+    },
+    "by_severity": {
+      "critical": 2,
+      "high": 6,
+      "medium": 1,
+      "low": 0
+    }
+  },
+  "lab": {
+    "runs": [
+      {
+        "name": "run1",
+        "events": 38,
+        "attacks": 3,
+        "detected": 3,
+        "false_alarms": 0,
+        "missed": [],
+        "false_alarm_list": [],
+        "by_rule": {
+          "ADH001": true,
+          "ADH002": true,
+          "ADH003": true
+        }
+      }
+    ],
+    "attacks": 3,
+    "detected": 3,
+    "recall": 1.0,
+    "false_alarms": 0
+  },
+  "datasets": {
+    "sources": [
+      {
+        "name": "EVTX-ATTACK-SAMPLES",
+        "url": "https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES",
+        "commit": "4ceed2f4706daf601c212a8f91c113dd85349a2c",
+        "license": "GPL-3.0",
+        "files": 280,
+        "events": 37364,
+        "findings": 2,
+        "by_rule": {
+          "ADH013": 1,
+          "ADH020": 1
+        },
+        "labeled": [
+          {
+            "file": "CA_DCSync_4662.evtx",
+            "rule": "ADH020",
+            "technique": "T1003.006",
+            "files": 1,
+            "detected": true
+          },
+          {
+            "file": "kerberos_pwd_spray_4771.evtx",
+            "rule": "ADH013",
+            "technique": "T1110.003",
+            "files": 1,
+            "detected": true
+          }
+        ]
+      }
+    ],
+    "labeled_attacks": 2,
+    "detected": 2
+  },
+  "trap": {
+    "cases": 19,
+    "positive": 9,
+    "found": 9,
+    "recall": 1.0,
+    "negative": 10,
+    "false_alarms": 0,
+    "missed": [],
+    "false_alarm_cases": [],
+    "by_source": {
+      "samba": {
+        "negative": 4,
+        "positive": 4,
+        "found": 4
+      },
+      "windows": {
+        "negative": 6,
+        "positive": 5,
+        "found": 5
+      }
+    }
+  }
+}

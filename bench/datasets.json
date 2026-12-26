@@ -1,0 +1,27 @@
+{
+  "datasets": [
+    {
+      "name": "EVTX-ATTACK-SAMPLES",
+      "url": "https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES",
+      "commit": "4ceed2f4706daf601c212a8f91c113dd85349a2c",
+      "license": "GPL-3.0",
+      "kind": "windows-evtx",
+      "labeled": [
+        {
+          "file": "CA_DCSync_4662.evtx",
+          "rule": "ADH020",
+          "technique": "T1003.006"
+        },
+        {
+          "file": "kerberos_pwd_spray_4771.evtx",
+          "rule": "ADH013",
+          "technique": "T1110.003"
+        }
+      ],
+      "paths": [
+        "Credential Access/CA_DCSync_4662.evtx",
+        "Credential Access/kerberos_pwd_spray_4771.evtx"
+      ]
+    }
+  ]
+}

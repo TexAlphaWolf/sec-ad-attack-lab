@@ -1,0 +1,1 @@
+{"EventID": 4768, "TimeCreated": "2026-06-01T09:00:00+00:00", "Computer": "DC01.lab.local", "Channel": "Security", "TargetUserName": "svc_web", "ServiceName": "krbtgt", "PreAuthType": "0", "TicketEncryptionType": "0x17", "IpAddress": "198.51.100.22", "Status": "0x0"}

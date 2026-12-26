@@ -1,0 +1,1 @@
+{"EventID": 4662, "TimeCreated": "2026-06-01T09:00:00+00:00", "Computer": "DC01.lab.local", "Channel": "Security", "SubjectUserName": "alice", "IpAddress": "10.6.6.50", "AccessMask": "0x20", "Properties": "{19195a5b-6da0-11d0-afd3-00c04fd930c9}"}

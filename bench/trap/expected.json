@@ -1,0 +1,99 @@
+{
+  "cases": {
+    "samba/adh001-neg.log": {
+      "expected": [],
+      "note": "only 3 accounts fail: below the spraying threshold"
+    },
+    "samba/adh001-pos.log": {
+      "expected": [
+        "ADH001"
+      ],
+      "note": "10 accounts, one source: password spraying"
+    },
+    "samba/adh002-neg.log": {
+      "expected": [],
+      "note": "4 failures: below the brute-force threshold"
+    },
+    "samba/adh002-pos.log": {
+      "expected": [
+        "ADH002"
+      ],
+      "note": "10 failures for one account: brute force"
+    },
+    "samba/adh003-neg.log": {
+      "expected": [],
+      "note": "a success after only 3 failures: an ordinary mistyped password"
+    },
+    "samba/adh003-pos.log": {
+      "expected": [
+        "ADH002",
+        "ADH003"
+      ],
+      "note": "9 failures then a success for one account: guessed password (also brute force)"
+    },
+    "samba/adh004-pos.log": {
+      "expected": [
+        "ADH004"
+      ],
+      "note": "9 failures for one account from 3 sources: distributed brute force"
+    },
+    "samba/benign.log": {
+      "expected": [],
+      "note": "six ordinary successful logins: no finding"
+    },
+    "windows/adh010-neg-aes.json": {
+      "expected": [],
+      "note": "an AES service ticket: the normal case, not roasting"
+    },
+    "windows/adh010-neg-machine.json": {
+      "expected": [],
+      "note": "an RC4 ticket for a machine account: normal computer-to-computer traffic"
+    },
+    "windows/adh010-pos.json": {
+      "expected": [
+        "ADH010"
+      ],
+      "note": "RC4 service ticket for a user service account: kerberoasting"
+    },
+    "windows/adh011-pos.json": {
+      "expected": [
+        "ADH011"
+      ],
+      "note": "six distinct service tickets from one source: ticket harvesting even with AES"
+    },
+    "windows/adh012-neg.json": {
+      "expected": [],
+      "note": "a normal TGT with pre-authentication"
+    },
+    "windows/adh012-pos.json": {
+      "expected": [
+        "ADH012"
+      ],
+      "note": "a TGT issued without pre-authentication: AS-REP roasting"
+    },
+    "windows/adh013-neg.json": {
+      "expected": [],
+      "note": "two accounts fail: below the spraying threshold"
+    },
+    "windows/adh013-pos.json": {
+      "expected": [
+        "ADH013"
+      ],
+      "note": "six accounts fail Kerberos pre-auth from one source, with one benign success: Kerberos spraying"
+    },
+    "windows/adh020-neg-dc.json": {
+      "expected": [],
+      "note": "a domain controller replicating: normal"
+    },
+    "windows/adh020-neg-other.json": {
+      "expected": [],
+      "note": "a non-replication directory read: not DCSync"
+    },
+    "windows/adh020-pos.json": {
+      "expected": [
+        "ADH020"
+      ],
+      "note": "a user account using the directory replication rights: DCSync"
+    }
+  }
+}

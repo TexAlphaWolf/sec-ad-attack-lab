@@ -1,0 +1,2 @@
+{"EventID": 4768, "TimeCreated": "2026-06-01T09:00:00+00:00", "Computer": "DC01.lab.local", "Channel": "Security", "TargetUserName": "alice", "ServiceName": "krbtgt", "TicketEncryptionType": "0xffffffff", "IpAddress": "198.51.100.23", "Status": "0x6"}
+{"EventID": 4768, "TimeCreated": "2026-06-01T09:00:01+00:00", "Computer": "DC01.lab.local", "Channel": "Security", "TargetUserName": "bob", "ServiceName": "krbtgt", "TicketEncryptionType": "0xffffffff", "IpAddress": "198.51.100.23", "Status": "0x6"}

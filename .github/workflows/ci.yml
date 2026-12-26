@@ -1,0 +1,121 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy
+      - run: pytest --cov
+
+  other-systems:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-15]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install -e ".[dev]"
+      - run: pytest
+
+  lab:
+    name: live lab (provision a DC, attack it, detect)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"  # ubuntu-24.04 builds the Samba bindings for 3.12
+      - name: install Samba and the tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends samba samba-ad-provision samba-dsdb-modules samba-vfs-modules winbind krb5-user ldap-utils python3-samba python3-ldb
+          pip install -e ".[attack]"
+      - name: provision the domain controller and run the attacks
+        run: |
+          sudo systemctl stop smbd nmbd winbind samba-ad-dc 2>/dev/null || true
+          sudo env "PATH=$PATH" bash lab/provision.sh LAB.LOCAL 'Passw0rd!Lab2026'
+          sudo truncate -s 0 /var/log/samba/log.samba
+          sudo env "PATH=$PATH" python lab/attacks.py --dc 127.0.0.1 --domain lab.local --source-ip 10.6.6.66 --out labels.json
+          sudo cp /var/log/samba/log.samba dc-audit.log && sudo chmod a+r dc-audit.log
+      - name: the attacks are detected, the benign logins are not
+        run: |
+          adhunt hunt dc-audit.log -f json -o findings.json || true
+          python - <<'PY'
+          import json
+          f = json.load(open("findings.json"))
+          fired = {x["rule"] for x in f["findings"]}
+          assert {"ADH001", "ADH002", "ADH003"} <= fired, fired
+          print("lab detections:", sorted(fired))
+          PY
+
+  datasets:
+    name: detect on the public datasets (pinned)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install -e .
+      - name: fetch the two labelled sample files at the pinned commit
+        run: |
+          mkdir -p datasets/EVTX-ATTACK-SAMPLES
+          cd datasets/EVTX-ATTACK-SAMPLES
+          git init -q
+          git remote add origin https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES
+          git config core.sparseCheckout true
+          printf '%s\n' 'Credential Access/CA_DCSync_4662.evtx' 'Credential Access/kerberos_pwd_spray_4771.evtx' > .git/info/sparse-checkout
+          git fetch -q --depth 1 origin 4ceed2f4706daf601c212a8f91c113dd85349a2c
+          git -c advice.detachedHead=false checkout -q FETCH_HEAD
+      - name: DCSync and Kerberos spraying are detected on real telemetry
+        run: |
+          adhunt hunt "datasets/EVTX-ATTACK-SAMPLES/Credential Access/CA_DCSync_4662.evtx" -f json -o dcsync.json || true
+          adhunt hunt "datasets/EVTX-ATTACK-SAMPLES/Credential Access/kerberos_pwd_spray_4771.evtx" -f json -o spray.json || true
+          python - <<'PY'
+          import json
+          assert any(x["rule"] == "ADH020" for x in json.load(open("dcsync.json"))["findings"]), "DCSync not detected"
+          assert any(x["rule"] == "ADH013" for x in json.load(open("spray.json"))["findings"]), "Kerberos spray not detected"
+          print("real-data detections ok")
+          PY
+
+  docker:
+    name: docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t adhunt .
+      - run: tools/docker_e2e.sh adhunt
+
+  docker-pwsh:
+    name: docker flow from PowerShell
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t adhunt .
+      - shell: pwsh
+        run: ./tools/docker_e2e.ps1 -Image adhunt

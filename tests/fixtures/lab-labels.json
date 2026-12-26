@@ -1,0 +1,28 @@
+{
+  "labels": [
+    {
+      "technique": "T1110.003",
+      "rule": "ADH001",
+      "account": "",
+      "source_ip": "127.0.0.1",
+      "note": "12 accounts, one password",
+      "time": "2026-12-25T23:07:50+00:00"
+    },
+    {
+      "technique": "T1110.001",
+      "rule": "ADH002",
+      "account": "bob",
+      "source_ip": "127.0.0.1",
+      "note": "12 passwords against bob",
+      "time": "2026-12-25T23:07:54+00:00"
+    },
+    {
+      "technique": "T1110",
+      "rule": "ADH003",
+      "account": "carol",
+      "source_ip": "127.0.0.1",
+      "note": "login after 9 failures",
+      "time": "2026-12-25T23:07:58+00:00"
+    }
+  ]
+}

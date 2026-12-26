@@ -1,0 +1,1 @@
+{"EventID": 4769, "TimeCreated": "2026-06-01T09:00:00+00:00", "Computer": "DC01.lab.local", "Channel": "Security", "TargetUserName": "user@LAB.LOCAL", "ServiceName": "svc_sql", "TicketEncryptionType": "0x12", "IpAddress": "10.6.6.50", "Status": "0x0"}
